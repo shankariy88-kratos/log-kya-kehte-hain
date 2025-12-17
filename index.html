@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>लोग क्या कहते हैं?</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Lucide Icons as SVG components
+        const RotateCcw = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+            </svg>
+        );
+
+        const ChevronRight = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        );
+
+        const Info = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+        );
+
+        const LogKyaKehtehain = () => {
+            const allQuestions = [
+                {
+                    id: 1,
+                    question: "सबसे महान बॉलीवुड विलेन कौन हैं?",
+                    items: [
+                        { id: 'a', name: 'गब्बर सिंह (शोले)' },
+                        { id: 'b', name: 'मोगैंबो (मिस्टर इंडिया)' },
+                        { id: 'c', name: 'शकाल (शान)' },
+                        { id: 'd', name: 'काटिया (घातक)' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'a', name: 'गब्बर सिंह (शोले)' },
+                        { position: 2, itemId: 'b', name: 'मोगैंबो (मिस्टर इंडिया)' },
+                        { position: 3, itemId: 'c', name: 'शकाल (शान)' },
+                        { position: 4, itemId: 'd', name: 'काटिया (घातक)' }
+                    ],
+                    trivia: "शोले ने 1975 में ₹35 करोड़ की कमाई की थी, जो आज के हिसाब से लगभग ₹3000 करोड़ होती है।"
+                },
+                {
+                    id: 2,
+                    question: "किस देश की यात्रा करना सबसे ज्यादा पसंद करेंगे?",
+                    items: [
+                        { id: 'a', name: 'इटली' },
+                        { id: 'b', name: 'जापान' },
+                        { id: 'c', name: 'ऑस्ट्रेलिया' },
+                        { id: 'd', name: 'अमेरिका' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'a', name: 'इटली' },
+                        { position: 2, itemId: 'b', name: 'जापान' },
+                        { position: 3, itemId: 'c', name: 'ऑस्ट्रेलिया' },
+                        { position: 4, itemId: 'd', name: 'अमेरिका' }
+                    ],
+                    trivia: "इटली में 58 UNESCO विश्व धरोहर स्थल हैं - किसी भी देश से सबसे ज्यादा।"
+                },
+                {
+                    id: 3,
+                    question: "किस भारतीय शहर में बसना पसंद करेंगे?",
+                    items: [
+                        { id: 'a', name: 'बैंगलोर' },
+                        { id: 'b', name: 'मुंबई' },
+                        { id: 'c', name: 'दिल्ली' },
+                        { id: 'd', name: 'कोलकाता' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'a', name: 'बैंगलोर' },
+                        { position: 2, itemId: 'b', name: 'मुंबई' },
+                        { position: 3, itemId: 'c', name: 'दिल्ली' },
+                        { position: 4, itemId: 'd', name: 'कोलकाता' }
+                    ],
+                    trivia: "बैंगलोर को 'भारत की सिलिकॉन वैली' कहा जाता है और यहाँ देश के सबसे ज्यादा स्टार्टअप हैं।"
+                },
+                {
+                    id: 4,
+                    question: "सबसे महान भारतीय तेज़ गेंदबाज़ कौन हैं?",
+                    items: [
+                        { id: 'a', name: 'जसप्रीत बुमराह' },
+                        { id: 'b', name: 'कपिल देव' },
+                        { id: 'c', name: 'ज़हीर खान' },
+                        { id: 'd', name: 'ईशांत शर्मा' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'b', name: 'कपिल देव' },
+                        { position: 2, itemId: 'a', name: 'जसप्रीत बुमराह' },
+                        { position: 3, itemId: 'c', name: 'ज़हीर खान' },
+                        { position: 4, itemId: 'd', name: 'ईशांत शर्मा' }
+                    ],
+                    trivia: "कपिल देव एकमात्र खिलाड़ी हैं जिन्होंने टेस्ट क्रिकेट में 5000+ रन और 400+ विकेट लिए हैं।"
+                },
+                {
+                    id: 5,
+                    question: "सबसे पसंदीदा भारतीय व्यंजन कौन सा है?",
+                    items: [
+                        { id: 'a', name: 'राजमा चावल' },
+                        { id: 'b', name: 'दोसा सांभर' },
+                        { id: 'c', name: 'पाव भाजी' },
+                        { id: 'd', name: 'लिट्टी चोखा' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'b', name: 'दोसा सांभर' },
+                        { position: 2, itemId: 'a', name: 'राजमा चावल' },
+                        { position: 3, itemId: 'c', name: 'पाव भाजी' },
+                        { position: 4, itemId: 'd', name: 'लिट्टी चोखा' }
+                    ],
+                    trivia: "दोसा दक्षिण भारत का पारंपरिक व्यंजन है और 2000 साल से भी पुराना माना जाता है।"
+                },
+                {
+                    id: 6,
+                    question: "सबसे महान दूरदर्शी भारतीय नेता कौन थे?",
+                    items: [
+                        { id: 'a', name: 'सरदार पटेल' },
+                        { id: 'b', name: 'पं. जवाहरलाल नेहरू' },
+                        { id: 'c', name: 'अटल बिहारी वाजपेयी' },
+                        { id: 'd', name: 'इंदिरा गांधी' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'a', name: 'सरदार पटेल' },
+                        { position: 2, itemId: 'b', name: 'पं. जवाहरलाल नेहरू' },
+                        { position: 3, itemId: 'c', name: 'अटल बिहारी वाजपेयी' },
+                        { position: 4, itemId: 'd', name: 'इंदिरा गांधी' }
+                    ],
+                    trivia: "सरदार पटेल ने 562 रियासतों को एकीकृत कर भारत को एक राष्ट्र बनाया।"
+                },
+                {
+                    id: 7,
+                    question: "भारतीयों के लिए सबसे गर्व का क्षण कौन सा था?",
+                    items: [
+                        { id: 'a', name: '1971 मुक्ति युद्ध जीतना' },
+                        { id: 'b', name: 'परमाणु शक्ति बनना' },
+                        { id: 'c', name: 'मंगलयान 2014' },
+                        { id: 'd', name: '1983 विश्व कप जीत' }
+                    ],
+                    crowdRankings: [
+                        { position: 1, itemId: 'a', name: '1971 मुक्ति युद्ध जीतना' },
+                        { position: 2, itemId: 'd', name: '1983 विश्व कप जीत' },
+                        { position: 3, itemId: 'c', name: 'मंगलयान 2014' },
+                        { position: 4, itemId: 'b', name: 'परमाणु शक्ति बनना' }
+                    ],
+                    trivia: "1971 युद्ध में 93,000 पाकिस्तानी सैनिकों ने आत्मसमर्पण किया - द्वितीय विश्व युद्ध के बाद सबसे बड़ा आत्मसमर्पण।"
+                }
+            ];
+
+            const [showHowToPlay, setShowHowToPlay] = useState(true);
+            const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+            const [items, setItems] = useState([]);
+            const [draggedItem, setDraggedItem] = useState(null);
+            const [draggedOverItem, setDraggedOverItem] = useState(null);
+            const [submitted, setSubmitted] = useState(false);
+            const [gameCompleted, setGameCompleted] = useState(false);
+
+            const currentQuestion = allQuestions[currentQuestionIndex];
+
+            useEffect(() => {
+                const shuffled = [...currentQuestion.items].sort(() => Math.random() - 0.5);
+                setItems(shuffled);
+                setSubmitted(false);
+            }, [currentQuestionIndex]);
+
+            const handleTouchStart = (e, item) => {
+                setDraggedItem(item);
+                e.currentTarget.style.opacity = '0.5';
+            };
+
+            const handleTouchMove = (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const element = document.elementFromPoint(touch.clientX, touch.clientY);
+                
+                if (element && element.dataset.itemId) {
+                    const itemId = element.dataset.itemId;
+                    const item = items.find(i => i.id === itemId);
+                    if (item && item.id !== draggedItem?.id) {
+                        setDraggedOverItem(item);
+                    }
+                }
+            };
+
+            const handleTouchEnd = (e) => {
+                e.currentTarget.style.opacity = '1';
+                
+                if (draggedItem && draggedOverItem) {
+                    const draggedIdx = items.findIndex(item => item.id === draggedItem.id);
+                    const draggedOverIdx = items.findIndex(item => item.id === draggedOverItem.id);
+                    
+                    if (draggedIdx !== -1 && draggedOverIdx !== -1) {
+                        const newItems = [...items];
+                        newItems.splice(draggedIdx, 1);
+                        newItems.splice(draggedOverIdx, 0, draggedItem);
+                        setItems(newItems);
+                    }
+                }
+                
+                setDraggedItem(null);
+                setDraggedOverItem(null);
+            };
+
+            const handleDragStart = (e, item) => {
+                setDraggedItem(item);
+                e.currentTarget.style.opacity = '0.5';
+            };
+
+            const handleDragEnd = (e) => {
+                e.currentTarget.style.opacity = '1';
+                setDraggedItem(null);
+                setDraggedOverItem(null);
+            };
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+            };
+
+            const handleDrop = (e, dropItem) => {
+                e.preventDefault();
+                
+                if (draggedItem && dropItem.id !== draggedItem.id) {
+                    const draggedIdx = items.findIndex(item => item.id === draggedItem.id);
+                    const droppedIdx = items.findIndex(item => item.id === dropItem.id);
+                    
+                    const newItems = [...items];
+                    newItems.splice(draggedIdx, 1);
+                    newItems.splice(droppedIdx, 0, draggedItem);
+                    setItems(newItems);
+                }
+            };
+
+            const handleSubmit = () => {
+                setSubmitted(true);
+            };
+
+            const handleNextQuestion = () => {
+                if (currentQuestionIndex < allQuestions.length - 1) {
+                    setCurrentQuestionIndex(currentQuestionIndex + 1);
+                } else {
+                    setGameCompleted(true);
+                }
+            };
+
+            const handlePlayAgain = () => {
+                setCurrentQuestionIndex(0);
+                setGameCompleted(false);
+                setSubmitted(false);
+            };
+
+            const checkMatch = (position) => {
+                const userItemId = items[position - 1].id;
+                const crowdItemId = currentQuestion.crowdRankings[position - 1].itemId;
+                return userItemId === crowdItemId;
+            };
+
+            if (showHowToPlay) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-pink-50 p-4 flex items-center justify-center">
+                        <div className="max-w-md bg-white rounded-2xl shadow-xl p-6">
+                            <div className="text-center mb-4">
+                                <Info className="w-16 h-16 mx-auto text-orange-500 mb-3" />
+                                <h1 className="text-3xl font-bold text-orange-600 mb-2">
+                                    लोग क्या कहते हैं?
+                                </h1>
+                            </div>
+
+                            <div className="space-y-4 mb-6">
+                                <div className="bg-orange-50 p-4 rounded-lg">
+                                    <h3 className="font-bold text-gray-800 mb-2">🎮 कैसे खेलें?</h3>
+                                    <ul className="space-y-2 text-sm text-gray-700">
+                                        <li className="flex gap-2">
+                                            <span>1️⃣</span>
+                                            <span>4 विकल्पों को अपनी पसंद के अनुसार ऊपर से नीचे व्यवस्थित करें</span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span>2️⃣</span>
+                                            <span>खींचकर (Drag & Drop) या टच करके विकल्पों को घुमाएं</span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span>3️⃣</span>
+                                            <span>"सबमिट" दबाएं और देखें लोग क्या सोचते हैं</span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span>4️⃣</span>
+                                            <span>हर सवाल के बाद रोचक तथ्य जानें</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div className="bg-blue-50 p-4 rounded-lg">
+                                    <p className="text-sm text-gray-700">
+                                        <strong>कुल {allQuestions.length} सवाल</strong> - हर सवाल में आपकी रैंकिंग की तुलना लोगों की सोच से की जाएगी!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => setShowHowToPlay(false)}
+                                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-lg py-3 rounded-xl transition-all duration-200 active:scale-95 shadow-lg"
+                            >
+                                खेलना शुरू करें!
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameCompleted) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-pink-50 p-4 flex items-center justify-center">
+                        <div className="max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
+                            <div className="text-6xl mb-4">🎉</div>
+                            <h2 className="text-3xl font-bold text-orange-600 mb-4">
+                                बधाई हो!
+                            </h2>
+                            <p className="text-xl text-gray-700 mb-2">
+                                आपने सभी {allQuestions.length} सवाल पूरे कर लिए!
+                            </p>
+                            <p className="text-gray-600 mb-8">
+                                क्या आपको पता चला कि आप लोगों की सोच से कितने मिलते हैं?
+                            </p>
+
+                            <button
+                                onClick={handlePlayAgain}
+                                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-xl py-4 rounded-xl transition-all duration-200 active:scale-95 shadow-lg flex items-center justify-center gap-2"
+                            >
+                                <RotateCcw className="w-6 h-6" />
+                                फिर से खेलें
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-orange-50 to-pink-50 p-4">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-4 pt-4">
+                            <h1 className="text-3xl md:text-4xl font-bold text-orange-600 mb-1">
+                                लोग क्या कहते हैं?
+                            </h1>
+                            <p className="text-gray-600">
+                                सवाल {currentQuestionIndex + 1} / {allQuestions.length}
+                            </p>
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-lg p-4 mb-4">
+                            <h2 className="text-xl md:text-2xl font-bold text-gray-800 text-center mb-1">
+                                {currentQuestion.question}
+                            </h2>
+                            <p className="text-center text-gray-500 text-xs">
+                                {submitted ? '' : '(सबसे ऊपर से नीचे तक खींचकर व्यवस्थित करें)'}
+                            </p>
+                        </div>
+
+                        {!submitted ? (
+                            <div className="bg-white rounded-xl shadow-lg p-4 mb-4">
+                                <div className="space-y-2">
+                                    {items.map((item, index) => (
+                                        <div
+                                            key={item.id}
+                                            data-item-id={item.id}
+                                            draggable
+                                            onDragStart={(e) => handleDragStart(e, item)}
+                                            onDragEnd={handleDragEnd}
+                                            onDragOver={handleDragOver}
+                                            onDrop={(e) => handleDrop(e, item)}
+                                            onTouchStart={(e) => handleTouchStart(e, item)}
+                                            onTouchMove={handleTouchMove}
+                                            onTouchEnd={handleTouchEnd}
+                                            className={`
+                                                flex items-center gap-3 p-3 rounded-lg border-2 
+                                                transition-all duration-200 cursor-move
+                                                ${draggedOverItem?.id === item.id ? 'border-orange-400 bg-orange-50 scale-105' : 'border-gray-200 bg-white'}
+                                                ${draggedItem?.id === item.id ? 'opacity-50' : 'opacity-100'}
+                                                hover:border-orange-300 hover:shadow-md active:scale-95
+                                            `}
+                                        >
+                                            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold">
+                                                {index + 1}
+                                            </div>
+                                            <div className="flex-1 font-medium text-gray-800">
+                                                {item.name}
+                                            </div>
+                                            <div className="flex-shrink-0 text-gray-400">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                    <path d="M8 6h8M8 12h8M8 18h8" strokeWidth="2" strokeLinecap="round"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <button
+                                    onClick={handleSubmit}
+                                    className="w-full mt-4 bg-orange-500 hover:bg-orange-600 text-white font-bold text-lg py-3 rounded-xl transition-all duration-200 active:scale-95 shadow-lg"
+                                >
+                                    सबमिट
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                <div className="bg-white rounded-xl shadow-lg p-4">
+                                    <div className="grid grid-cols-2 gap-4 mb-3">
+                                        <h3 className="text-center font-bold text-gray-700 text-sm">आपकी रैंकिंग</h3>
+                                        <h3 className="text-center font-bold text-gray-700 text-sm">लोगों की रैंकिंग</h3>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                        {[1, 2, 3, 4].map((position) => {
+                                            const isMatch = checkMatch(position);
+                                            const userItem = items[position - 1];
+                                            const crowdData = currentQuestion.crowdRankings[position - 1];
+                                            
+                                            return (
+                                                <div key={position} className="grid grid-cols-2 gap-2">
+                                                    <div className={`
+                                                        flex items-center gap-2 p-2 rounded-lg border-2
+                                                        ${isMatch ? 'border-green-400 bg-green-50' : 'border-red-300 bg-red-50'}
+                                                    `}>
+                                                        <div className={`
+                                                            flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs
+                                                            ${isMatch ? 'bg-green-500 text-white' : 'bg-red-400 text-white'}
+                                                        `}>
+                                                            {position}
+                                                        </div>
+                                                        <p className="text-sm font-medium text-gray-800 leading-tight">{userItem.name}</p>
+                                                    </div>
+
+                                                    <div className={`
+                                                        flex items-center gap-2 p-2 rounded-lg border-2
+                                                        ${isMatch ? 'border-green-400 bg-green-50' : 'border-red-300 bg-red-50'}
+                                                    `}>
+                                                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
+                                                            {position}
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <p className="text-sm font-medium text-gray-800 leading-tight">{crowdData.name}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl shadow-lg p-4">
+                                    <h3 className="text-lg font-bold text-purple-700 mb-2">
+                                        🎯 क्या आप जानते हैं?
+                                    </h3>
+                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                        {currentQuestion.trivia}
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={handleNextQuestion}
+                                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-lg py-3 rounded-xl transition-all duration-200 active:scale-95 shadow-lg flex items-center justify-center gap-2"
+                                >
+                                    {currentQuestionIndex < allQuestions.length - 1 ? (
+                                        <>
+                                            अगला सवाल
+                                            <ChevronRight className="w-5 h-5" />
+                                        </>
+                                    ) : (
+                                        'खेल पूरा करें'
+                                    )}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<LogKyaKehtehain />, document.getElementById('root'));
+    </script>
+</body>
+</html>
